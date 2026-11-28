@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Repo Doctor · Git 仓库接入体检</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">RD</span>
+      <div>
+        <h1>Repo Doctor</h1>
+        <p>Git 仓库接入体检 · 就绪度评分与风险扫描</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="badge">支持 GitHub</span>
+      <span class="badge ghost">零依赖 · 本地运行</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 输入区 -->
+    <section class="input-panel">
+      <label for="repoUrl">粘贴一个公开 Git 仓库链接</label>
+      <div class="input-row">
+        <input id="repoUrl" type="text" placeholder="https://github.com/owner/repo" autocomplete="off" spellcheck="false" />
+        <button id="analyzeBtn" type="button">开始体检</button>
+      </div>
+      <div class="examples">
+        <span>试试示例：</span>
+        <button class="chip" data-url="https://github.com/expressjs/express">expressjs/express</button>
+        <button class="chip" data-url="https://github.com/spring-projects/spring-boot">spring-boot</button>
+        <button class="chip" data-url="https://github.com/octocat/Hello-World">octocat/Hello-World（极简仓库）</button>
+      </div>
+      <p id="errorMsg" class="error-msg" hidden></p>
+    </section>
+
+    <!-- 加载态 -->
+    <section id="loading" class="loading" hidden>
+      <div class="spinner"></div>
+      <div>
+        <strong>正在体检仓库…</strong>
+        <p id="loadingStep">浅克隆仓库 → 扫描文件 → 分析风险 → 生成建议</p>
+      </div>
+    </section>
+
+    <!-- 结果区 -->
+    <div id="result" hidden>
+      <!-- 概览 -->
+      <section class="overview card">
+        <div class="score-block">
+          <div class="gauge" id="gauge">
+            <svg viewBox="0 0 120 120" width="120" height="120">
+              <circle cx="60" cy="60" r="52" fill="none" stroke="#eef1f6" stroke-width="10" />
+              <circle id="gaugeArc" cx="60" cy="60" r="52" fill="none" stroke="#2563eb" stroke-width="10"
+                      stroke-linecap="round" transform="rotate(-90 60 60)"
+                      stroke-dasharray="326.73" stroke-dashoffset="326.73" />
+            </svg>
+            <div class="gauge-label"><span id="scoreValue">0</span><small>/100</small></div>
+          </div>
+          <div class="score-meta">
+            <span id="levelBadge" class="level-badge">—</span>
+            <h2 id="repoName">owner/repo</h2>
+            <p id="repoCommit" class="muted">commit —</p>
+            <a id="repoLink" href="#" target="_blank" rel="noopener">打开仓库 ↗</a>
+          </div>
+        </div>
+        <div class="breakdown" id="breakdown"></div>
+      </section>
+
+      <!-- 完整度 & 风险 -->
+      <div class="grid-2">
+        <section class="card">
+          <h3>工程完整度 <span class="muted">权重 60%</span></h3>
+          <div id="completenessCards" class="check-list"></div>
+        </section>
+        <section class="card">
+          <h3>风险扫描 <span class="muted">安全 25% · 可移植 15%</span></h3>
+          <div id="riskCards" class="check-list"></div>
+        </section>
+      </div>
+
+      <!-- 主要风险清单 -->
+      <section class="card">
+        <h3>主要风险清单</h3>
+        <div class="table-wrap">
+          <table class="risk-table">
+            <thead><tr><th>等级</th><th>类别</th><th>问题</th><th>说明</th><th>建议修复</th></tr></thead>
+            <tbody id="riskTableBody"></tbody>
+          </table>
+        </div>
+        <p id="noRisk" class="muted" hidden>未发现明显风险 🎉</p>
+      </section>
+
+      <!-- 命中详情（可折叠） -->
+      <section class="card">
+        <details id="findingsDetails">
+          <summary>查看命中详情（路径 / 密钥 / 脚本）<span id="findingsCount" class="muted"></span></summary>
+          <div class="tabs" id="findingTabs">
+            <button class="tab active" data-tab="secrets">密钥与敏感信息</button>
+            <button class="tab" data-tab="hardcodedPaths">硬编码路径</button>
+            <button class="tab" data-tab="windowsScripts">Windows 脚本</button>
+          </div>
+          <div id="findingsBody" class="findings-body"></div>
+        </details>
+      </section>
+
+      <!-- AI 建议 -->
+      <section class="card ai-card">
+        <h3>AI 接入建议 <span id="aiMode" class="muted"></span></h3>
+        <ul id="adviceList" class="advice-list"></ul>
+        <p id="aiReason" class="muted" hidden></p>
+      </section>
+
+      <section class="footer-note">
+        <span id="scanMeta" class="muted"></span>
+        <button id="copyBtn" class="ghost-btn" type="button">复制报告 JSON</button>
+      </section>
+    </div>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

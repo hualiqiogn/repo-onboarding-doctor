@@ -1,0 +1,17 @@
+{
+  "name": "repo-onboarding-doctor",
+  "version": "1.0.0",
+  "description": "Git 仓库接入体检工具：输入公开 Git 仓库链接，自动评估 README / 依赖清单 / 启动脚本完整度，识别 Windows 专用脚本、硬编码路径与密钥风险，输出接入就绪度评分与主要风险清单。",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": ["git", "onboarding", "health-check", "secret-scan", "devtools"],
+  "license": "MIT",
+  "private": true
+}
